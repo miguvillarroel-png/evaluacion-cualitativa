@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación - Investigación Cualitativa</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8f0fe;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #1a5276;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .header h1 { color: #1a5276; font-size: 24px; }
+        #timer { font-size: 28px; font-weight: bold; color: #1a5276; }
+        #timer.warning { color: #c0392b; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .hidden { display: none !important; }
+        .login-box { text-align: center; padding: 30px 0; }
+        .login-box h2 { color: #1a5276; margin-bottom: 10px; }
+        .login-box p { color: #555; margin-bottom: 20px; }
+        .login-box input {
+            display: block;
+            width: 100%;
+            max-width: 350px;
+            margin: 10px auto;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .login-box input:focus { border-color: #1a5276; outline: none; }
+        .btn {
+            padding: 12px 30px;
+            background: #1a5276;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn:hover { background: #154360; }
+        .btn-success { background: #27ae60; }
+        .btn-success:hover { background: #1e8449; }
+        .btn-secondary { background: #7f8c8d; }
+        .btn-secondary:hover { background: #616a6b; }
+        .error { color: #c0392b; margin: 10px 0; }
+        .student-info {
+            background: #eaf2f8;
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #27ae60;
+            transition: width 0.3s;
+            width: 0%;
+        }
+        .question {
+            border: 2px solid #eaf2f8;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 16px;
+            transition: border-color 0.3s;
+        }
+        .question:hover { border-color: #b0c4de; }
+        .question p {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #1a3a5c;
+        }
+        .options label {
+            display: block;
+            padding: 8px 12px;
+            margin: 4px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .options label:hover { background: #eaf2f8; }
+        .options input[type="radio"] { margin-right: 10px; }
+        .options label.selected {
+            background: #d4e6f1;
+            border-left: 4px solid #1a5276;
+        }
+        .exam-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            margin-top: 20px;
+        }
+        .exam-footer span { color: #555; }
+        .exam-footer strong { color: #1a5276; }
+        .result-card { text-align: center; padding: 30px; }
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: #1a5276;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 44px;
+            font-weight: bold;
+        }
+        .review-item {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .review-item .correct { color: #27ae60; font-weight: bold; }
+        .review-item .wrong { color: #c0392b; font-weight: bold; }
+        #reviewDetails { margin-top: 20px; max-height: 400px; overflow-y: auto; }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .toast.success { background: #27ae60; }
+        .toast.error { background: #c0392b; }
+        .mt-20 { margin-top: 20px; }
+        .already-taken { text-align: center; padding: 40px 20px; }
+        .already-taken .icon { font-size: 64px; margin-bottom: 16px; }
+        .already-taken h2 { color: #1a5276; margin-bottom: 10px; }
+        .already-taken p { color: #555; }
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .header h1 { font-size: 18px; }
+            #timer { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <div class="header">
+        <h1>Evaluacion Cualitativa</h1>
+        <div id="timer">20:00</div>
+    </div>
+
+    <div id="loginSection">
+        <div class="login-box">
+            <h2>Investigacion Cualitativa</h2>
+            <p>20 preguntas · 20 minutos · Un solo intento</p>
+            <input type="text" id="studentName" placeholder="Nombre completo" />
+            <input type="text" id="studentCode" placeholder="Codigo / Identificacion" />
+            <div id="loginError" class="error"></div>
+            <button class="btn" id="startBtn">Comenzar evaluacion</button>
+        </div>
+    </div>
+
+    <div id="alreadyTaken" class="hidden">
+        <div class="already-taken">
+            <div class="icon">⛔</div>
+            <h2>Ya completaste esta evaluacion</h2>
+            <p>Solo se permite un intento por estudiante.</p>
+        </div>
+    </div>
+
+    <div id="examSection" class="hidden">
+        <div class="student-info">
+            <span>👤 <strong id="displayName"></strong></span>
+            <span>🆔 <strong id="displayCode"></strong></span>
+            <span>📝 <strong id="questionCounter">0 / 20</strong></span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div id="questionsContainer"></div>
+        <div class="exam-footer">
+            <span>⚡ <strong id="progressText">0</strong> de 20 respondidas</span>
+            <button class="btn btn-success" id="submitBtn">Entregar examen</button>
+        </div>
+    </div>
+
+    <div id="resultsSection" class="hidden">
+        <div class="result-card">
+            <div class="score-circle" id="scoreCircle">0%</div>
+            <h2 id="resultTitle">Excelente!</h2>
+            <p id="resultDetail" style="color:#555;margin:10px 0;">Acertaste 0 de 20 preguntas</p>
+            <div id="resultFeedback" style="padding:15px;border-radius:8px;background:#d5f5e3;margin:15px 0;"></div>
+            <button class="btn btn-secondary" id="toggleReviewBtn">Revisar respuestas</button>
+            <div id="reviewDetails" style="display:none;margin-top:20px;text-align:left;"></div>
+            <button class="btn mt-20" id="restartBtn" style="background:#555;">Volver al inicio</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  🔴  URL DE GOOGLE SHEETS (ACTUALIZADA)  🔴
+// ════════════════════════════════════════════════════════════
+var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyVuNp78xDu8uSQIqGdc-rBwR7qo2-J9uylLAflqFVhy4nM9HcJ9FH3e3zgIP0tIotGog/exec';
+
+// ════════════════════════════════════════════════════════════
+//  PREGUNTAS
+// ════════════════════════════════════════════════════════════
+var PREGUNTAS = [
+    ["Cual es el objetivo principal de la investigacion cualitativa?", ["Medir y cuantificar fenomenos", "Comprender e interpretar significados", "Establecer relaciones causales", "Generalizar resultados"], 1],
+    ["Que caracteriza al enfoque cualitativo?", ["Uso exclusivo de datos numericos", "Enfasis en la subjetividad y el contexto", "Aplicacion de experimentos controlados", "Analisis estadistico avanzado"], 1],
+    ["Cual es un metodo cualitativo de recoleccion de datos?", ["Encuesta con preguntas cerradas", "Entrevista en profundidad", "Experimento de laboratorio", "Analisis de series temporales"], 1],
+    ["En investigacion cualitativa, el muestreo suele ser:", ["Probabilistico", "Intencional o propositivo", "Estratificado", "Por conglomerados"], 1],
+    ["Que es la saturacion teorica?", ["Datos redundantes sin nueva informacion", "Tamano muestral minimo", "Participantes que abandonan", "Datos cuantitativos"], 0],
+    ["Criterio para evaluar calidad en investigacion cualitativa:", ["Validez interna", "Credibilidad y transferibilidad", "Confiabilidad", "Objetividad"], 1],
+    ["La triangulacion en investigacion cualitativa se refiere a:", ["Usar tres estadisticas", "Combinar multiples fuentes o metodos", "Entrevistar a tres personas", "Aplicar tres encuestas"], 1],
+    ["Investigacion cualitativa centrada en la experiencia vivida:", ["Etnografia", "Fenomenologia", "Teoria fundamentada", "Estudio de caso"], 1],
+    ["La observacion participante es caracteristica de:", ["Fenomenologia", "Etnografia", "Teoria fundamentada", "Investigacion-accion"], 1],
+    ["La teoria fundamentada busca:", ["Verificar una teoria existente", "Generar teoria a partir de los datos", "Describir una cultura", "Medir prevalencia"], 1],
+    ["La codificacion en analisis cualitativo consiste en:", ["Asignar numeros para estadistica", "Etiquetar y categorizar patrones", "Encriptar datos", "Traducir a otro idioma"], 1],
+    ["El diario de campo es:", ["Registro numerico", "Instrumento para reflexiones del investigador", "Cuestionario estandarizado", "Grabacion de audio"], 1],
+    ["El muestreo en bola de nieve se usa para:", ["Poblaciones grandes", "Grupos de dificil acceso", "Muestras representativas", "Datos secundarios"], 1],
+    ["El rol del investigador en cualitativa es:", ["Observador pasivo", "Activo y reflexivo", "Aplicador de pruebas", "Analista numerico"], 1],
+    ["La transferibilidad se refiere a:", ["Generalizar a toda la poblacion", "Aplicar hallazgos a otros contextos", "Consistencia de resultados", "Exactitud de mediciones"], 1],
+    ["Ejemplo de tecnica cualitativa:", ["Escala Likert", "Grupo focal", "Test estandarizado", "Analisis de regresion"], 1],
+    ["La dependibilidad en cualitativa se refiere a:", ["Capacidad de generalizar", "Estabilidad de los datos", "Validez de instrumentos", "Objetividad del investigador"], 1],
+    ["La confirmabilidad se relaciona con:", ["Confirmar hipotesis", "Reflejar las voces de los participantes", "Cantidad de participantes", "Duracion del trabajo de campo"], 1],
+    ["Tipo de pregunta comun en entrevista cualitativa:", ["Si/No", "Abierta", "Opcion multiple", "Escala numerica"], 1],
+    ["El estudio de caso se caracteriza por:", ["Analizar muchos casos", "Examen profundo de pocos casos", "Encuestas masivas", "Datos secundarios"], 1]
+];
+
+// ════════════════════════════════════════════════════════════
+//  ESTADO
+// ════════════════════════════════════════════════════════════
+var estado = {
+    nombre: '',
+    codigo: '',
+    preguntas: [],
+    respuestas: [],
+    timer: 1200,
+    intervalo: null,
+    entregado: false,
+    resultado: null
+};
+
+var TOTAL = 20;
+
+// ════════════════════════════════════════════════════════════
+//  DOM REFS
+// ════════════════════════════════════════════════════════════
+function $(id) { return document.getElementById(id); }
+
+var loginSection = $('loginSection');
+var alreadyTaken = $('alreadyTaken');
+var examSection = $('examSection');
+var resultsSection = $('resultsSection');
+var studentName = $('studentName');
+var studentCode = $('studentCode');
+var loginError = $('loginError');
+var startBtn = $('startBtn');
+var displayName = $('displayName');
+var displayCode = $('displayCode');
+var questionCounter = $('questionCounter');
+var progressFill = $('progressFill');
+var progressText = $('progressText');
+var questionsContainer = $('questionsContainer');
+var submitBtn = $('submitBtn');
+var timerDisplay = $('timer');
+var scoreCircle = $('scoreCircle');
+var resultTitle = $('resultTitle');
+var resultDetail = $('resultDetail');
+var resultFeedback = $('resultFeedback');
+var reviewDetails = $('reviewDetails');
+var toggleReviewBtn = $('toggleReviewBtn');
+var restartBtn = $('restartBtn');
+var toast = $('toast');
+
+// ════════════════════════════════════════════════════════════
+//  UTILIDADES
+// ════════════════════════════════════════════════════════════
+function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+    }
+    return arr;
+}
+
+function pickRandom(arr, n) {
+    var copia = arr.slice();
+    shuffle(copia);
+    return copia.slice(0, n);
+}
+
+function formatTime(segundos) {
+    var m = Math.floor(segundos / 60);
+    var s = segundos % 60;
+    if (m < 10) m = '0' + m;
+    if (s < 10) s = '0' + s;
+    return m + ':' + s;
+}
+
+function getKey(nombre, codigo) {
+    return 'eval_' + nombre.trim().toLowerCase() + '_' + codigo.trim().toLowerCase();
+}
+
+function showToast(mensaje, tipo) {
+    toast.textContent = mensaje;
+    toast.className = 'toast ' + (tipo || 'success');
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(function() {
+        toast.className = 'toast hidden';
+    }, 4000);
+}
+
+// ════════════════════════════════════════════════════════════
+//  FUNCIONES PRINCIPALES
+// ════════════════════════════════════════════════════════════
+
+function startExam() {
+    console.log('Iniciando examen...');
+    
+    var nombre = studentName.value.trim();
+    var codigo = studentCode.value.trim();
+
+    if (!nombre) { loginError.textContent = 'Ingresa tu nombre completo.'; return; }
+    if (!codigo) { loginError.textContent = 'Ingresa tu codigo o identificacion.'; return; }
+    if (nombre.length < 3) { loginError.textContent = 'El nombre debe tener al menos 3 caracteres.'; return; }
+    if (codigo.length < 2) { loginError.textContent = 'El codigo debe tener al menos 2 caracteres.'; return; }
+
+    loginError.textContent = '';
+
+    var key = getKey(nombre, codigo);
+    if (localStorage.getItem(key)) {
+        loginSection.className = 'hidden';
+        alreadyTaken.className = '';
+        return;
+    }
+
+    estado.nombre = nombre;
+    estado.codigo = codigo;
+
+    estado.preguntas = pickRandom(PREGUNTAS, TOTAL);
+    estado.respuestas = [];
+    for (var i = 0; i < TOTAL; i++) {
+        estado.respuestas.push(null);
+    }
+    estado.timer = 1200;
+    estado.entregado = false;
+
+    loginSection.className = 'hidden';
+    alreadyTaken.className = 'hidden';
+    examSection.className = '';
+    resultsSection.className = 'hidden';
+
+    displayName.textContent = nombre;
+    displayCode.textContent = codigo;
+
+    renderQuestions();
+    updateProgress();
+    startTimer();
+    
+    console.log('Examen iniciado para: ' + nombre);
+}
+
+function renderQuestions() {
+    var html = '';
+    for (var i = 0; i < estado.preguntas.length; i++) {
+        var q = estado.preguntas[i];
+        var seleccionada = estado.respuestas[i];
+        html += '<div class="question" data-index="' + i + '">';
+        html += '<p><strong>' + (i + 1) + '.</strong> ' + q[0] + '</p>';
+        html += '<div class="options">';
+        for (var o = 0; o < q[1].length; o++) {
+            var checked = (seleccionada === o) ? 'checked' : '';
+            var selectedClass = (seleccionada === o) ? 'selected' : '';
+            html += '<label class="' + selectedClass + '">';
+            html += '<input type="radio" name="q' + i + '" value="' + o + '" ' + checked + ' />';
+            html += q[1][o];
+            html += '</label>';
+        }
+        html += '</div></div>';
+    }
+    questionsContainer.innerHTML = html;
+
+    var radios = document.querySelectorAll('.question input[type="radio"]');
+    for (var r = 0; r < radios.length; r++) {
+        radios[r].addEventListener('change', function(e) {
+            var div = e.target.closest('.question');
+            var idx = parseInt(div.dataset.index);
+            var val = parseInt(e.target.value);
+            
+            var labels = div.querySelectorAll('label');
+            for (var l = 0; l < labels.length; l++) {
+                labels[l].classList.remove('selected');
+            }
+            e.target.closest('label').classList.add('selected');
+            
+            estado.respuestas[idx] = val;
+            updateProgress();
+        });
+    }
+}
+
+function updateProgress() {
+    var respondidas = 0;
+    for (var i = 0; i < estado.respuestas.length; i++) {
+        if (estado.respuestas[i] !== null) respondidas++;
+    }
+    progressText.textContent = respondidas;
+    questionCounter.textContent = respondidas + ' / ' + TOTAL;
+    var pct = (respondidas / TOTAL) * 100;
+    progressFill.style.width = pct + '%';
+}
+
+function startTimer() {
+    if (estado.intervalo) clearInterval(estado.intervalo);
+    updateTimerDisplay();
+    estado.intervalo = setInterval(function() {
+        estado.timer = estado.timer - 1;
+        updateTimerDisplay();
+        if (estado.timer <= 0) {
+            clearInterval(estado.intervalo);
+            estado.intervalo = null;
+            if (!estado.entregado) submitExam(true);
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    timerDisplay.textContent = formatTime(estado.timer);
+    if (estado.timer <= 60) {
+        timerDisplay.className = 'warning';
+    } else {
+        timerDisplay.className = '';
+    }
+}
+
+function submitExam(auto) {
+    if (typeof auto === 'undefined') auto = false;
+    if (estado.entregado) return;
+    estado.entregado = true;
+    if (estado.intervalo) {
+        clearInterval(estado.intervalo);
+        estado.intervalo = null;
+    }
+
+    var correctas = 0;
+    var detalles = [];
+    for (var i = 0; i < estado.preguntas.length; i++) {
+        var q = estado.preguntas[i];
+        var sel = estado.respuestas[i];
+        var esCorrecta = (sel === q[2]);
+        if (esCorrecta) correctas++;
+        var selText = (sel !== null) ? q[1][sel] : 'No respondida';
+        var corrText = q[1][q[2]];
+        detalles.push({
+            pregunta: q[0],
+            seleccionada: selText,
+            correcta: corrText,
+            acerto: esCorrecta
+        });
+    }
+
+    var puntaje = Math.round((correctas / TOTAL) * 100);
+    var resultado = {
+        correctas: correctas,
+        total: TOTAL,
+        puntaje: puntaje,
+        detalles: detalles,
+        auto: auto
+    };
+    estado.resultado = resultado;
+
+    var key = getKey(estado.nombre, estado.codigo);
+    localStorage.setItem(key, JSON.stringify({
+        nombre: estado.nombre,
+        codigo: estado.codigo,
+        puntaje: puntaje,
+        correctas: correctas,
+        total: TOTAL,
+        fecha: new Date().toISOString()
+    }));
+
+    // Enviar a Google Sheets (con manejo de errores mejorado)
+    enviarAGoogleSheets(resultado);
+
+    showResults(resultado);
+}
+
+// ════════════════════════════════════════════════════════════
+//  ENVÍO A GOOGLE SHEETS (VERSIÓN MEJORADA)
+// ════════════════════════════════════════════════════════════
+function enviarAGoogleSheets(resultado) {
+    var datos = {
+        nombre: estado.nombre,
+        id: estado.codigo,
+        fecha: new Date().toISOString(),
+        puntaje: resultado.puntaje,
+        correctas: resultado.correctas,
+        total: resultado.total,
+        detalles: resultado.detalles
+    };
+
+    console.log('📤 Enviando a Google Sheets:', GOOGLE_SCRIPT_URL);
+    console.log('📤 Datos:', JSON.stringify(datos));
+
+    // Usar fetch con mode: 'no-cors' para evitar errores CORS
+    fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(datos)
+    })
+    .then(function() {
+        // Con 'no-cors' no podemos leer la respuesta, pero el envío se hace
+        console.log('✅ Datos enviados correctamente (no-cors)');
+        showToast('📤 Resultados enviados a Google Drive', 'success');
+    })
+    .catch(function(error) {
+        console.error('❌ Error en el envío:', error);
+        showToast('❌ Error al enviar a Google Sheets', 'error');
+    });
+}
+
+function showResults(resultado) {
+    examSection.className = 'hidden';
+    resultsSection.className = '';
+
+    var puntaje = resultado.puntaje;
+    var correctas = resultado.correctas;
+    var total = resultado.total;
+    var detalles = resultado.detalles;
+    var auto = resultado.auto;
+
+    scoreCircle.textContent = puntaje + '%';
+
+    var titulo, feedback, bg;
+    if (puntaje >= 90) { titulo = '🌟 Excelente!'; feedback = 'Dominas muy bien los conceptos de investigacion cualitativa.'; bg = '#d5f5e3'; }
+    else if (puntaje >= 70) { titulo = '👍 Muy bien'; feedback = 'Tienes un buen conocimiento. Revisa los temas que te faltaron.'; bg = '#fef9e7'; }
+    else if (puntaje >= 50) { titulo = '📖 En camino'; feedback = 'Te recomendamos repasar los fundamentos de la investigacion cualitativa.'; bg = '#fdebd0'; }
+    else { titulo = '📚 Necesitas repasar'; feedback = 'Dedica tiempo a estudiar los conceptos basicos de metodologia cualitativa.'; bg = '#fadbd8'; }
+
+    if (auto) feedback += ' ⏰ El tiempo se agoto.';
+
+    resultTitle.textContent = titulo;
+    resultDetail.textContent = 'Acertaste ' + correctas + ' de ' + total + ' preguntas (' + puntaje + '%)';
+    resultFeedback.textContent = feedback;
+    resultFeedback.style.background = bg;
+
+    var reviewHtml = '';
+    for (var i = 0; i < detalles.length; i++) {
+        var d = detalles[i];
+        var icon = d.acerto ? '✅' : '❌';
+        var cls = d.acerto ? 'correct' : 'wrong';
+        reviewHtml += '<div class="review-item">';
+        reviewHtml += icon + ' <strong>' + (i + 1) + '.</strong> ' + d.pregunta;
+        reviewHtml += '<br>Tu respuesta: <span class="' + cls + '">' + d.seleccionada + '</span>';
+        reviewHtml += ' | Correcta: <span class="correct">' + d.correcta + '</span>';
+        reviewHtml += '</div>';
+    }
+    reviewDetails.innerHTML = reviewHtml;
+}
+
+function restart() {
+    if (estado.intervalo) {
+        clearInterval(estado.intervalo);
+        estado.intervalo = null;
+    }
+    estado.entregado = false;
+    estado.preguntas = [];
+    estado.respuestas = [];
+    estado.resultado = null;
+    estado.timer = 1200;
+
+    loginSection.className = '';
+    alreadyTaken.className = 'hidden';
+    examSection.className = 'hidden';
+    resultsSection.className = 'hidden';
+    timerDisplay.className = '';
+    timerDisplay.textContent = '20:00';
+
+    studentName.value = '';
+    studentCode.value = '';
+    loginError.textContent = '';
+    toast.className = 'toast hidden';
+}
+
+// ════════════════════════════════════════════════════════════
+//  EVENT LISTENERS
+// ════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM cargado correctamente');
+    
+    startBtn.addEventListener('click', startExam);
+    
+    submitBtn.addEventListener('click', function() {
+        var respondidas = 0;
+        for (var i = 0; i < estado.respuestas.length; i++) {
+            if (estado.respuestas[i] !== null) respondidas++;
+        }
+        if (respondidas < TOTAL) {
+            if (!confirm('Solo has respondido ' + respondidas + ' de ' + TOTAL + ' preguntas. Entregar de todas formas?')) {
+                return;
+            }
+        } else {
+            if (!confirm('Estas seguro de entregar tu evaluacion?')) {
+                return;
+            }
+        }
+        submitExam(false);
+    });
+
+    toggleReviewBtn.addEventListener('click', function() {
+        var hidden = reviewDetails.style.display === 'none';
+        reviewDetails.style.display = hidden ? 'block' : 'none';
+        toggleReviewBtn.textContent = hidden ? 'Ocultar respuestas' : 'Revisar respuestas';
+    });
+
+    restartBtn.addEventListener('click', restart);
+
+    studentName.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') startExam();
+    });
+    studentCode.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') startExam();
+    });
+});
+
+console.log('Evaluacion Cualitativa - 20 preguntas');
+console.log('Banco de ' + PREGUNTAS.length + ' preguntas');
+console.log('URL configurada:', GOOGLE_SCRIPT_URL);
+</script>
+
+</body>
+</html>
